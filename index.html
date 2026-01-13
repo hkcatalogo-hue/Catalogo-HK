@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catalogo HK | Pro Edition</title>
+    <title>Catalogo HK | v6.4 Final Fix</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -18,29 +18,60 @@
 
     <style>
         [x-cloak] { display: none !important; }
-        .dark body { background-color: #0f172a; color: #f1f5f9; }
-        .dark .bg-white { background-color: #1e293b; color: #f1f5f9; }
-        .dark .border-slate-200 { border-color: #334155; }
-        .page-btn { @apply w-10 h-10 flex items-center justify-center rounded-xl font-bold transition-all border bg-white border-slate-200 text-slate-600 hover:bg-blue-600 hover:text-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 disabled:opacity-20; }
-        .stat-card { @apply flex-1 p-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm; }
-        .menu-item { @apply w-full text-left px-4 py-3 text-xs font-bold uppercase hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-2; }
-        /* Garante que o texto dos inputs no login seja branco */
-        .login-input { color: #ffffff !important; }
+
+        /* --- CORREÇÃO DEFINITIVA DE TEMA --- */
+        
+        /* Tema Claro (Padrão) */
+        :root {
+            --bg-main: #ffffff;
+            --text-primary: #0f172a; /* Azul quase preto para leitura perfeita */
+            --text-secondary: #334155;
+            --border-color: #e2e8f0;
+        }
+
+        /* Tema Escuro */
+        .dark {
+            --bg-main: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        body { background-color: var(--bg-main); color: var(--text-primary); transition: all 0.3s ease; }
+        .text-main { color: var(--text-primary) !important; }
+        .text-sub { color: var(--text-secondary) !important; }
+        .border-main { border-color: var(--border-color) !important; }
+
+        .stat-card { background-color: var(--bg-main); border: 1px solid var(--border-color); }
+        .table-head { background-color: rgba(0,0,0,0.05); color: var(--text-secondary); }
+        .dark .table-head { background-color: rgba(255,255,255,0.05); }
+
+        .page-btn { 
+            @apply w-10 h-10 flex items-center justify-center rounded-xl font-bold transition-all border;
+            background-color: var(--bg-main);
+            border-color: var(--border-color);
+            color: var(--text-secondary);
+        }
+        .page-btn:hover:not(:disabled) { @apply bg-blue-600 text-white border-blue-600; }
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Login: Texto sempre branco sobre fundo escuro */
+        .login-input { color: #ffffff !important; background-color: rgba(255,255,255,0.1); }
         .login-input::placeholder { color: #94a3b8; }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen font-sans transition-colors duration-300">
+<body class="min-h-screen font-sans">
 
     <template x-if="!user">
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900 p-4">
-            <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl w-full max-w-md">
+            <div class="bg-slate-800 p-8 rounded-3xl shadow-2xl w-full max-w-md border border-slate-700">
                 <div class="text-center mb-8">
                     <div class="inline-block bg-blue-600 px-4 py-2 rounded-2xl font-black text-white text-2xl shadow-lg">HK</div>
-                    <h2 class="text-xl font-bold mt-4 uppercase tracking-tighter dark:text-white">Acesso ao Catálogo</h2>
+                    <h2 class="text-xl font-bold mt-4 uppercase tracking-tighter text-white">Acesso Restrito</h2>
                 </div>
                 <div class="space-y-4">
-                    <input type="email" x-model="authData.email" placeholder="E-mail" class="w-full p-4 rounded-xl bg-slate-100 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-blue-500 login-input">
-                    <input type="password" x-model="authData.password" placeholder="Senha" class="w-full p-4 rounded-xl bg-slate-100 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-blue-500 login-input">
+                    <input type="email" x-model="authData.email" placeholder="E-mail" class="w-full p-4 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 login-input">
+                    <input type="password" x-model="authData.password" placeholder="Senha" class="w-full p-4 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 login-input">
                     <button @click="handleAuth" class="w-full p-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold uppercase transition-all shadow-lg">Entrar</button>
                 </div>
             </div>
@@ -48,25 +79,26 @@
     </template>
 
     <template x-if="user">
-        <div>
-            <header class="bg-slate-900 text-white p-4 shadow-xl sticky top-0 z-50 border-b border-blue-500/30">
+        <div class="flex flex-col min-h-screen">
+            <header class="bg-slate-900 text-white p-4 shadow-xl sticky top-0 z-50">
                 <div class="max-w-7xl mx-auto flex justify-between items-center">
                     <div class="flex items-center gap-3">
-                        <div class="bg-blue-600 px-3 py-1 rounded font-black">HK</div>
-                        <h1 class="text-xl font-bold tracking-tighter uppercase hidden sm:block">Catalogo <span class="text-blue-400">HK</span></h1>
+                        <div class="bg-blue-600 px-3 py-1 rounded font-black italic">HK</div>
+                        <h1 class="text-xl font-bold tracking-tighter uppercase hidden sm:block italic">Catalogo <span class="text-blue-400">HK</span></h1>
                     </div>
                     <div class="flex items-center gap-2">
                         <div class="relative" x-data="{ open: false }">
-                            <button @click="open = !open" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl font-bold text-xs uppercase flex items-center gap-2 transition-all">Opções <span>▼</span></button>
-                            <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border dark:border-slate-700 overflow-hidden z-[60] text-slate-800 dark:text-white">
-                                <div class="p-2 text-[10px] font-bold text-slate-400 uppercase bg-slate-50 dark:bg-slate-900/50">Ações</div>
-                                <label class="menu-item cursor-pointer">📥 Importar Excel <input type="file" class="hidden" @change="importExcel($event); open = false" accept=".xlsx, .xls"></label>
-                                <button @click="exportToPDF()" class="menu-item">📄 PDF (Sem Fotos)</button>
-                                <button @click="exportToExcel()" class="menu-item">📊 Lista Excel</button>
-                                <button @click="clearDatabase()" class="menu-item text-red-500">🗑️ Limpar Tudo</button>
-                                <button @click="theme = (theme === 'light' ? 'dark' : 'light')" class="menu-item"><span x-text="theme === 'light' ? '🌙 Modo Escuro' : '☀️ Modo Claro'"></span></button>
-                                <div class="border-t dark:border-slate-700"></div>
-                                <button @click="logout" class="menu-item opacity-60">🚪 Sair</button>
+                            <button @click="open = !open" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl font-bold text-xs uppercase flex items-center gap-2">Opções ▾</button>
+                            <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-main overflow-hidden z-[60]">
+                                <label class="menu-item cursor-pointer text-main hover:bg-slate-100 dark:hover:bg-slate-700">📥 Importar Excel <input type="file" class="hidden" @change="importExcel($event); open = false" accept=".xlsx, .xls"></label>
+                                <button @click="exportToPDF()" class="menu-item text-main hover:bg-slate-100 dark:hover:bg-slate-700">📄 PDF Técnico</button>
+                                <button @click="exportToExcel()" class="menu-item text-main hover:bg-slate-100 dark:hover:bg-slate-700">📊 Lista Excel</button>
+                                <button @click="clearDatabase()" class="menu-item text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">🗑️ Limpar Banco</button>
+                                <button @click="theme = (theme === 'light' ? 'dark' : 'light'); open = false" class="menu-item text-main hover:bg-slate-100 dark:hover:bg-slate-700">
+                                    <span x-text="theme === 'light' ? '🌙 Modo Escuro' : '☀️ Modo Claro'"></span>
+                                </button>
+                                <hr class="border-main">
+                                <button @click="logout" class="menu-item text-main opacity-60">🚪 Sair</button>
                             </div>
                         </div>
                         <button @click="openCreateModal" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-xl font-bold text-xs uppercase shadow-lg">+ Novo</button>
@@ -74,88 +106,118 @@
                 </div>
             </header>
 
-            <main class="max-w-7xl mx-auto p-4 sm:p-6">
+            <main class="max-w-7xl mx-auto p-4 sm:p-6 w-full flex-grow">
                 <div class="flex flex-wrap gap-4 mb-6">
-                    <div class="stat-card"><div class="text-[10px] font-black text-slate-400 uppercase">Itens</div><div class="text-xl font-bold dark:text-white" x-text="items.length"></div></div>
-                    <div class="stat-card border-l-4 border-l-blue-500"><div class="text-[10px] font-black text-slate-400 uppercase">Com Foto</div><div class="text-xl font-bold text-blue-600" x-text="stats.withPhoto"></div></div>
+                    <div class="stat-card p-4 rounded-2xl flex-1 shadow-sm"><div class="text-[10px] font-black text-slate-400 uppercase">Itens Totais</div><div class="text-2xl font-bold text-main" x-text="items.length"></div></div>
+                    <div class="stat-card p-4 rounded-2xl flex-1 shadow-sm border-l-4 border-l-blue-600"><div class="text-[10px] font-black text-slate-400 uppercase">Com Imagem</div><div class="text-2xl font-bold text-blue-600" x-text="stats.withPhoto"></div></div>
                 </div>
 
-                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <div class="flex flex-col lg:flex-row gap-4 mb-6">
                     <div class="relative flex-1">
-                        <input type="text" x-model="search" @input="currentPage = 1" placeholder="Pesquisar..." class="w-full p-4 pl-12 rounded-2xl border border-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-white outline-none">
+                        <input type="text" x-model="search" @input="currentPage = 1" placeholder="Filtrar por código ou descrição..." class="w-full p-4 pl-12 rounded-2xl border border-main bg-white dark:bg-slate-800 text-main outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                        <span class="absolute left-4 top-4 opacity-40">🔍</span>
                     </div>
-                    <select x-model="sortOrder" class="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold outline-none dark:text-white">
-                        <option value="newest">MAIS RECENTES</option>
-                        <option value="code_asc">CÓDIGO (A-Z)</option>
-                        <option value="code_desc">CÓDIGO (Z-A)</option>
-                    </select>
+                    <div class="flex gap-2">
+                        <select x-model="sortOrder" class="p-4 rounded-2xl border border-main bg-white dark:bg-slate-800 text-main text-xs font-bold outline-none shadow-sm">
+                            <option value="newest">RECENTES</option>
+                            <option value="code_asc">CÓDIGO (A-Z)</option>
+                            <option value="code_desc">CÓDIGO (Z-A)</option>
+                        </select>
+                        <select x-model="mediaFilter" @change="currentPage = 1" class="p-4 rounded-2xl border border-main bg-white dark:bg-slate-800 text-main text-xs font-bold outline-none shadow-sm">
+                            <option value="all">TODOS OS ITENS</option>
+                            <option value="with_photo">APENAS COM FOTO</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden dark:border-slate-700">
+                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-lg border border-main overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
-                            <thead class="bg-slate-50 dark:bg-slate-900/50 text-[10px] uppercase font-black text-slate-500">
+                            <thead class="table-head text-[10px] uppercase font-black">
                                 <tr>
                                     <th class="p-5 text-center">Visual</th>
-                                    <th class="p-5">Código / Descrição</th>
-                                    <th class="p-5 text-center">Fabricante / PN</th>
+                                    <th class="p-5">Código</th>
+                                    <th class="p-5">Descrição</th>
+                                    <th class="p-5">Fabricante</th>
+                                    <th class="p-5">Part Number</th>
                                     <th class="p-5 text-right">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tbody class="divide-y border-main">
                                 <template x-for="item in paginatedItems" :key="item.id">
-                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50">
-                                        <td class="p-4 text-center w-24">
-                                            <template x-if="item.photo"><img :src="item.photo" @click="openLightbox(item.photo)" class="w-10 h-10 object-cover rounded-xl cursor-zoom-in border dark:border-slate-700 inline-block"></template>
-                                            <template x-if="!item.photo"><div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-[8px] text-slate-300 italic inline-block">N/A</div></template>
-                                        </td>
-                                        <td class="p-4">
-                                            <div class="text-blue-500 font-mono font-bold text-[10px]" x-text="item.code"></div>
-                                            <div class="font-bold text-xs uppercase dark:text-slate-200" x-text="item.description"></div>
-                                        </td>
+                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors">
                                         <td class="p-4 text-center">
-                                            <div class="text-[10px] dark:text-slate-300" x-text="item.manufacturer || '-'"></div>
-                                            <div class="text-[10px] font-mono opacity-50 dark:text-slate-400" x-text="item.partNumber || '-'"></div>
+                                            <template x-if="item.photo"><img :src="item.photo" @click="lightbox = item.photo" class="w-10 h-10 object-cover rounded-xl border border-main cursor-zoom-in hover:scale-110 transition-transform shadow-sm inline-block"></template>
+                                            <template x-if="!item.photo"><div class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px] text-slate-500 italic inline-block">N/A</div></template>
                                         </td>
-                                        <td class="p-4 text-right space-x-2">
-                                            <button @click="editItem(item)" class="text-blue-500 p-2">✏️</button>
-                                            <button @click="deleteItem(item.id)" class="text-red-500 p-2">🗑️</button>
+                                        <td class="p-4 font-mono font-bold text-blue-600 text-[11px]" x-text="item.code"></td>
+                                        <td class="p-4 text-xs font-bold uppercase text-main" x-text="item.description"></td>
+                                        <td class="p-4 text-[10px] font-black text-sub uppercase" x-text="item.manufacturer || '-'"></td>
+                                        <td class="p-4 text-[10px] font-mono text-sub" x-text="item.partNumber || '-'"></td>
+                                        <td class="p-4 text-right flex justify-end gap-3 pt-6">
+                                            <button @click="viewItem(item)" class="text-slate-400 hover:text-blue-500" title="Ver Detalhes">👁️</button>
+                                            <button @click="editItem(item)" class="text-blue-500 hover:text-blue-600" title="Editar">✏️</button>
+                                            <button @click="deleteItem(item.id)" class="text-red-500 hover:text-red-600" title="Excluir">🗑️</button>
                                         </td>
                                     </tr>
                                 </template>
                             </tbody>
                         </table>
                     </div>
-                    <div class="p-6 bg-slate-50 dark:bg-slate-800/50 border-t dark:border-slate-700 flex justify-center items-center gap-2">
+                    <div class="p-6 bg-slate-50 dark:bg-slate-900/50 border-t border-main flex flex-wrap justify-center items-center gap-2">
+                        <button @click="currentPage = 1" :disabled="currentPage === 1" class="page-btn">«</button>
                         <button @click="currentPage--" :disabled="currentPage === 1" class="page-btn">‹</button>
-                        <div class="px-6 text-xs font-black text-slate-400">PÁGINA <span class="text-blue-600" x-text="currentPage"></span> / <span x-text="totalPages"></span></div>
+                        <div class="px-6 text-[10px] font-black text-sub uppercase tracking-widest">PÁGINA <span class="text-blue-600" x-text="currentPage"></span> / <span x-text="totalPages"></span></div>
                         <button @click="currentPage++" :disabled="currentPage >= totalPages" class="page-btn">›</button>
+                        <button @click="currentPage = totalPages" :disabled="currentPage >= totalPages" class="page-btn">»</button>
                     </div>
                 </div>
             </main>
         </div>
     </template>
 
-    <div x-show="showModal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-md" x-cloak>
-        <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-lg p-8" @click.away="showModal = false">
-            <form @submit.prevent="saveItem" class="space-y-4">
-                <h3 class="text-xl font-black uppercase dark:text-white" x-text="isEditing ? 'Editar' : 'Novo'"></h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <input type="text" x-model="currentItem.code" placeholder="Código" required class="w-full p-3 bg-slate-50 dark:bg-slate-900 dark:text-white rounded-xl outline-none border dark:border-slate-700">
-                    <input type="text" x-model="currentItem.partNumber" placeholder="PN" class="w-full p-3 bg-slate-50 dark:bg-slate-900 dark:text-white rounded-xl border dark:border-slate-700">
-                    <input type="text" x-model="currentItem.description" placeholder="Descrição" required class="col-span-2 w-full p-3 bg-slate-50 dark:bg-slate-900 dark:text-white rounded-xl border dark:border-slate-700">
-                    <input type="text" x-model="currentItem.manufacturer" placeholder="Fabricante" class="col-span-2 w-full p-3 bg-slate-50 dark:bg-slate-900 dark:text-white rounded-xl border dark:border-slate-700">
-                    <input type="file" @change="handleFileUpload" class="col-span-2 text-xs dark:text-white">
+    <div x-show="showViewModal" class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/95 backdrop-blur-lg" x-cloak>
+        <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] w-full max-w-lg overflow-hidden shadow-2xl" @click.away="showViewModal = false">
+            <div class="w-full h-72 bg-slate-200 dark:bg-slate-900 flex items-center justify-center relative p-6">
+                <template x-if="viewData.photo"><img :src="viewData.photo" class="max-w-full max-h-full object-contain rounded-xl"></template>
+                <template x-if="!viewData.photo"><div class="text-slate-400 font-black uppercase text-xs">Sem Imagem</div></template>
+                <button @click="showViewModal = false" class="absolute top-4 right-4 bg-black/20 hover:bg-black/40 text-white rounded-full w-10 h-10">✕</button>
+            </div>
+            <div class="p-8">
+                <span class="bg-blue-600 text-white text-[10px] font-black px-4 py-1 rounded-full uppercase" x-text="viewData.code"></span>
+                <h2 class="text-2xl font-black mt-4 uppercase text-main leading-tight" x-text="viewData.description"></h2>
+                <div class="grid grid-cols-2 gap-8 mt-8 border-t border-main pt-8">
+                    <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Fabricante</label><p class="font-bold text-main text-sm" x-text="viewData.manufacturer || '-'"></p></div>
+                    <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Part Number</label><p class="font-mono text-main text-sm" x-text="viewData.partNumber || '-'"></p></div>
                 </div>
-                <div class="flex gap-4 pt-4">
-                    <button type="button" @click="showModal = false" class="flex-1 p-4 text-slate-400 font-bold uppercase">Cancelar</button>
-                    <button type="submit" class="flex-1 p-4 bg-blue-600 text-white rounded-2xl font-bold uppercase">Salvar</button>
+                <button @click="showViewModal = false" class="w-full mt-10 p-4 bg-slate-900 dark:bg-slate-700 text-white rounded-2xl font-black uppercase text-xs">Fechar Inspeção</button>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="lightbox" class="fixed inset-0 z-[150] bg-black/95 flex items-center justify-center p-4 cursor-zoom-out" x-cloak @click="lightbox = null">
+        <button class="absolute top-10 right-10 text-white text-3xl font-bold">✕</button>
+        <img :src="lightbox" class="max-w-full max-h-[90vh] rounded-2xl border-2 border-white/10 shadow-2xl">
+    </div>
+
+    <div x-show="showModal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-md" x-cloak>
+        <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-lg p-8 shadow-2xl">
+            <form @submit.prevent="saveItem" class="space-y-4">
+                <h3 class="text-xl font-black uppercase text-main mb-6 border-b border-main pb-4" x-text="isEditing ? 'Atualizar Item' : 'Novo Registro Cloud'"></h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-1"><label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Código</label><input type="text" x-model="currentItem.code" required class="w-full p-4 bg-slate-100 dark:bg-slate-900 text-main rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-500"></div>
+                    <div class="col-span-1"><label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Part Number</label><input type="text" x-model="currentItem.partNumber" class="w-full p-4 bg-slate-100 dark:bg-slate-900 text-main rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-500"></div>
+                    <div class="col-span-2"><label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Descrição</label><input type="text" x-model="currentItem.description" required class="w-full p-4 bg-slate-100 dark:bg-slate-900 text-main rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-500"></div>
+                    <div class="col-span-2"><label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Fabricante</label><input type="text" x-model="currentItem.manufacturer" class="w-full p-4 bg-slate-100 dark:bg-slate-900 text-main rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-500"></div>
+                    <div class="col-span-2 mt-2"><label class="text-[10px] font-bold text-slate-400 uppercase ml-1 block mb-2">Imagem do Produto</label><input type="file" @change="handleFileUpload" class="text-xs text-main w-full"></div>
+                </div>
+                <div class="flex gap-4 pt-8">
+                    <button type="button" @click="showModal = false" class="flex-1 p-4 text-slate-400 font-bold uppercase text-xs">Cancelar</button>
+                    <button type="submit" class="flex-1 p-4 bg-blue-600 text-white rounded-2xl font-bold uppercase text-xs shadow-lg">Salvar na Nuvem</button>
                 </div>
             </form>
         </div>
     </div>
-
-    <div x-show="lightbox" @click="lightbox = null" x-cloak class="fixed inset-0 z-[120] bg-black/95 flex items-center justify-center p-4"><img :src="lightbox" class="max-w-full max-h-[90vh] rounded-2xl"></div>
 
     <script>
         const firebaseConfig = {
@@ -175,16 +237,17 @@
         function hkFirebase() {
             return {
                 user: null, items: [], search: '', theme: localStorage.getItem('hk-theme') || 'light',
-                sortOrder: 'newest', showModal: false, isEditing: false, lightbox: null,
-                currentPage: 1, itemsPerPage: 50, authData: { email: '', password: '' },
+                sortOrder: 'newest', mediaFilter: 'all', showModal: false, showViewModal: false, isEditing: false, 
+                lightbox: null, currentPage: 1, itemsPerPage: 50, authData: { email: '', password: '' },
                 currentItem: { code: '', description: '', manufacturer: '', partNumber: '', photo: '' },
+                viewData: {},
 
                 init() {
                     auth.onAuthStateChanged(u => { this.user = u; if (u) this.syncData(); });
                 },
                 async handleAuth() {
                     try { await auth.signInWithEmailAndPassword(this.authData.email, this.authData.password); } 
-                    catch (e) { alert("Erro de login: " + e.message); }
+                    catch (e) { alert("Credenciais Inválidas ou Erro de Conexão"); }
                 },
                 syncData() {
                     db.collection("materiais").orderBy("createdAt", "desc").onSnapshot(snap => {
@@ -194,24 +257,14 @@
                 exportToPDF() {
                     const { jsPDF } = window.jspdf;
                     const doc = new jsPDF('p', 'mm', 'a4');
-                    doc.setFontSize(16);
-                    doc.text("CATÁLOGO TÉCNICO HK", 14, 15);
-                    doc.setFontSize(8);
-                    doc.text(`Gerado em: ${new Date().toLocaleString()}`, 14, 20);
-
+                    doc.setFontSize(14); doc.text("HK - RELATÓRIO TÉCNICO", 14, 15);
                     const rows = this.filteredItems.map(i => [i.code, i.description, i.manufacturer || '-', i.partNumber || '-']);
-                    doc.autoTable({
-                        head: [['CÓDIGO', 'DESCRIÇÃO', 'FABRICANTE', 'PN']],
-                        body: rows,
-                        startY: 25,
-                        styles: { fontSize: 8 },
-                        headStyles: { fillColor: [15, 23, 42] }
-                    });
-                    doc.save("Relatorio_HK_Simples.pdf");
+                    doc.autoTable({ head: [['CÓDIGO', 'DESCRIÇÃO', 'FABRICANTE', 'PN']], body: rows, startY: 20, styles: { fontSize: 8 } });
+                    doc.save("Relatorio_HK.pdf");
                 },
                 exportToExcel() {
                     const ws = XLSX.utils.json_to_sheet(this.filteredItems.map(i => ({ Código: i.code, Descrição: i.description, Fabricante: i.manufacturer, PN: i.partNumber })));
-                    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Catálogo");
+                    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Dados");
                     XLSX.writeFile(wb, "Catalogo_HK.xlsx");
                 },
                 async saveItem() {
@@ -220,20 +273,46 @@
                     else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await db.collection("materiais").add(data); }
                     this.showModal = false;
                 },
-                async deleteItem(id) { if (confirm("Deseja apagar este item?")) await db.collection("materiais").doc(id).delete(); },
-                async clearDatabase() { if (confirm("ATENÇÃO: APAGAR TODO O CATÁLOGO?")) { const snap = await db.collection("materiais").get(); snap.forEach(d => d.ref.delete()); } },
+                async deleteItem(id) { if (confirm("Apagar item permanentemente?")) await db.collection("materiais").doc(id).delete(); },
+                async clearDatabase() { if (confirm("CUIDADO: APAGAR TUDO?")) { const snap = await db.collection("materiais").get(); snap.forEach(d => d.ref.delete()); } },
                 handleFileUpload(e) {
                     const reader = new FileReader();
                     reader.onload = (f) => this.currentItem.photo = f.target.result;
                     if (e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
                 },
+                async importExcel(event) {
+                    const file = event.target.files[0]; if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                        const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                        const batch = db.batch();
+                        jsonData.forEach(row => {
+                            const ref = db.collection("materiais").doc();
+                            batch.set(ref, {
+                                code: String(row.CODIGO || row.CODE || ''),
+                                description: String(row.DESCRICAO || row.DESCRIPTION || ''),
+                                manufacturer: String(row.FABRICANTE || row.MANUFACTURER || ''),
+                                partNumber: String(row.PN || row.PARTNUMBER || ''),
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        });
+                        await batch.commit(); alert('Importado com sucesso!');
+                    };
+                    reader.readAsArrayBuffer(file);
+                },
                 logout() { auth.signOut(); window.location.reload(); },
                 openCreateModal() { this.isEditing = false; this.currentItem = { code: '', description: '', manufacturer: '', partNumber: '', photo: '' }; this.showModal = true; },
                 editItem(item) { this.isEditing = true; this.currentItem = { ...item }; this.showModal = true; },
-                openLightbox(img) { this.lightbox = img; },
+                viewItem(item) { this.viewData = item; this.showViewModal = true; },
                 get stats() { return { withPhoto: this.items.filter(i => i.photo).length }; },
                 get filteredItems() {
-                    let list = this.items.filter(i => Object.values(i).some(v => String(v).toLowerCase().includes(this.search.toLowerCase())));
+                    let list = this.items.filter(i => {
+                        const searchLower = this.search.toLowerCase();
+                        const matchesSearch = String(i.code).toLowerCase().includes(searchLower) || String(i.description).toLowerCase().includes(searchLower);
+                        const matchesMedia = this.mediaFilter === 'all' || (this.mediaFilter === 'with_photo' && i.photo);
+                        return matchesSearch && matchesMedia;
+                    });
                     if (this.sortOrder === 'code_asc') list.sort((a,b) => String(a.code).localeCompare(String(b.code)));
                     if (this.sortOrder === 'code_desc') list.sort((a,b) => String(b.code).localeCompare(String(a.code)));
                     return list;
