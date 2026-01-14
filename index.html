@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catalogo HK | v6.5 Dark Edition</title>
+    <title>Catalogo HK | v6.6 Dark Compact</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -18,14 +18,9 @@
 
     <style>
         [x-cloak] { display: none !important; }
-
-        /* Estilo Fixo Dark Mode */
         body { background-color: #0f172a; color: #f1f5f9; transition: all 0.3s ease; }
         .bg-card { background-color: #1e293b; }
         .border-main { border-color: #334155 !important; }
-        .text-main { color: #f1f5f9 !important; }
-        .text-sub { color: #cbd5e1 !important; }
-
         .page-btn { 
             @apply w-10 h-10 flex items-center justify-center rounded-xl font-bold transition-all border;
             background-color: #1e293b;
@@ -34,9 +29,9 @@
         }
         .page-btn:hover:not(:disabled) { @apply bg-blue-600 text-white border-blue-600; }
         .page-btn:disabled { opacity: 0.1; cursor: not-allowed; }
-
         .login-input { color: #ffffff !important; background-color: rgba(255,255,255,0.05); }
         .login-input::placeholder { color: #64748b; }
+        .menu-item { @apply w-full text-left p-4 text-xs font-bold uppercase hover:bg-slate-700 transition-colors; }
     </style>
 </head>
 <body class="min-h-screen font-sans">
@@ -69,12 +64,12 @@
                         <div class="relative" x-data="{ open: false }">
                             <button @click="open = !open" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl font-bold text-xs uppercase flex items-center gap-2">Opções ▾</button>
                             <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-2 w-64 bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden z-[60]">
-                                <label class="menu-item cursor-pointer text-white hover:bg-slate-700 p-4 block text-xs font-bold uppercase">📥 Importar Excel <input type="file" class="hidden" @change="importExcel($event); open = false" accept=".xlsx, .xls"></label>
-                                <button @click="exportToPDF()" class="menu-item text-white hover:bg-slate-700 w-full text-left p-4 text-xs font-bold uppercase">📄 PDF Técnico</button>
-                                <button @click="exportToExcel()" class="menu-item text-white hover:bg-slate-700 w-full text-left p-4 text-xs font-bold uppercase">📊 Lista Excel</button>
-                                <button @click="clearDatabase()" class="menu-item text-red-500 hover:bg-red-900/20 w-full text-left p-4 text-xs font-bold uppercase">🗑️ Limpar Banco</button>
+                                <label class="menu-item cursor-pointer block">📥 Importar Excel <input type="file" class="hidden" @change="importExcel($event); open = false" accept=".xlsx, .xls"></label>
+                                <button @click="exportToPDF()" class="menu-item">📄 PDF Técnico</button>
+                                <button @click="exportToExcel()" class="menu-item">📊 Lista Excel</button>
+                                <button @click="clearDatabase()" class="menu-item text-red-500">🗑️ Limpar Banco</button>
                                 <hr class="border-slate-700">
-                                <button @click="logout" class="menu-item text-slate-400 w-full text-left p-4 text-xs font-bold uppercase">🚪 Sair</button>
+                                <button @click="logout" class="menu-item text-slate-400">🚪 Sair</button>
                             </div>
                         </div>
                         <button @click="openCreateModal" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-xl font-bold text-xs uppercase shadow-lg">+ Novo</button>
@@ -153,27 +148,27 @@
     </template>
 
     <div x-show="showViewModal" class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-lg" x-cloak>
-        <div class="bg-slate-900 rounded-[2.5rem] w-full max-w-lg overflow-hidden border border-slate-800 shadow-2xl" @click.away="showViewModal = false">
-            <div class="w-full h-72 bg-slate-950 flex items-center justify-center relative p-6">
-                <template x-if="viewData.photo"><img :src="viewData.photo" class="max-w-full max-h-full object-contain rounded-xl"></template>
-                <template x-if="!viewData.photo"><div class="text-slate-700 font-black uppercase text-xs">Sem Imagem</div></template>
-                <button @click="showViewModal = false" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full w-10 h-10">✕</button>
+        <div class="bg-slate-900 rounded-[2rem] w-full max-w-sm overflow-hidden border border-slate-800 shadow-2xl" @click.away="showViewModal = false">
+            <div class="w-full h-56 bg-slate-950 flex items-center justify-center relative p-4">
+                <template x-if="viewData.photo"><img :src="viewData.photo" class="max-w-full max-h-full object-contain rounded-lg"></template>
+                <template x-if="!viewData.photo"><div class="text-slate-700 font-black uppercase text-[10px]">Sem Imagem</div></template>
+                <button @click="showViewModal = false" class="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white rounded-full w-8 h-8 flex items-center justify-center">✕</button>
             </div>
-            <div class="p-8">
-                <span class="bg-blue-600 text-white text-[10px] font-black px-4 py-1 rounded-full uppercase" x-text="viewData.code"></span>
-                <h2 class="text-2xl font-black mt-4 uppercase leading-tight" x-text="viewData.description"></h2>
-                <div class="grid grid-cols-2 gap-8 mt-8 border-t border-slate-800 pt-8">
-                    <div><label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Fabricante</label><p class="font-bold text-sm" x-text="viewData.manufacturer || '-'"></p></div>
-                    <div><label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Part Number</label><p class="font-mono text-sm" x-text="viewData.partNumber || '-'"></p></div>
+            <div class="p-6">
+                <span class="bg-blue-600 text-white text-[9px] font-black px-3 py-0.5 rounded-full uppercase" x-text="viewData.code"></span>
+                <h2 class="text-lg font-black mt-3 uppercase leading-tight" x-text="viewData.description"></h2>
+                <div class="grid grid-cols-2 gap-4 mt-6 border-t border-slate-800 pt-6">
+                    <div><label class="text-[9px] font-black text-slate-500 uppercase block">Fabricante</label><p class="font-bold text-xs" x-text="viewData.manufacturer || '-'"></p></div>
+                    <div><label class="text-[9px] font-black text-slate-500 uppercase block">Part Number</label><p class="font-mono text-xs" x-text="viewData.partNumber || '-'"></p></div>
                 </div>
-                <button @click="showViewModal = false" class="w-full mt-10 p-4 bg-slate-800 text-white rounded-2xl font-black uppercase text-xs">Fechar</button>
+                <button @click="showViewModal = false" class="w-full mt-8 p-3 bg-slate-800 text-white rounded-xl font-black uppercase text-[10px] tracking-widest">Fechar</button>
             </div>
         </div>
     </div>
 
     <div x-show="lightbox" class="fixed inset-0 z-[150] bg-black/98 flex items-center justify-center p-4 cursor-zoom-out" x-cloak @click="lightbox = null">
-        <button class="absolute top-10 right-10 text-white text-3xl font-bold">✕</button>
-        <img :src="lightbox" class="max-w-full max-h-[90vh] rounded-2xl border border-white/5 shadow-2xl">
+        <button class="absolute top-6 right-6 text-white text-2xl">✕</button>
+        <img :src="lightbox" class="max-w-full max-h-[90vh] rounded-xl border border-white/5 shadow-2xl">
     </div>
 
     <div x-show="showModal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md" x-cloak>
@@ -196,7 +191,6 @@
     </div>
 
     <script>
-        // Configuração Firebase mantida
         const firebaseConfig = {
             apiKey: "AIzaSyC5_k5GNBZhBsIupbGgIHuc0QDkhBoQGSI",
             authDomain: "catalogo-hk.firebaseapp.com",
